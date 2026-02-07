@@ -172,6 +172,11 @@ export default function compactionSafeguardExtension(api: ExtensionAPI): void {
 
     const model = ctx.model;
     if (!model) {
+      console.warn(
+        "Compaction safeguard: ctx.model is undefined; " +
+          "compaction will use fallback summary. " +
+          "This may indicate compaction was triggered before model selection or during session initialization.",
+      );
       return {
         compaction: {
           summary: fallbackSummary,
@@ -184,6 +189,12 @@ export default function compactionSafeguardExtension(api: ExtensionAPI): void {
 
     const apiKey = await ctx.modelRegistry.getApiKey(model);
     if (!apiKey) {
+      const modelId = model.id ?? model.name ?? "unknown";
+      console.warn(
+        `Compaction safeguard: no API key found for model "${modelId}"; ` +
+          "compaction will use fallback summary. " +
+          "Check that the model's API key is configured in auth.profiles.",
+      );
       return {
         compaction: {
           summary: fallbackSummary,
